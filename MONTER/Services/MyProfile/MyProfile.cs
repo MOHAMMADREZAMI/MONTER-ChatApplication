@@ -43,6 +43,7 @@ namespace MONTER.Services.MyProfile
         public async Task ChangeProfile(string username , IFormFile Picture)
         {
             string path = Path.Combine("wwwroot", "Uploads", "Profile",Picture.FileName);
+
             using var stream = new FileStream(path, FileMode.Create);
             await Picture.CopyToAsync(stream);
 
