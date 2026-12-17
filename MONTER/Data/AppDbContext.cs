@@ -16,5 +16,6 @@ namespace MONTER.Data
         public DbSet<Friend> Friend { get; set; }
         public DbSet<Models.Chat_Member> chatMember { get; set; }
         public DbSet<Models.Message> Messages { get; set; }
+        public DbSet<Models.Devices> Devices { get; set; }
     }
 }
