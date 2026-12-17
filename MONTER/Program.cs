@@ -11,7 +11,19 @@ using MONTER.Models;
 using MONTER.Services.Auth;
 using MONTER.Services.Message;
 using MONTER.Services.MyProfile;
+using MONTER.Services.Notification;
 using MONTER.Services.Search;
+using FirebaseAdmin;
+using Google.Apis.Auth.OAuth2;
+
+if (Environment.GetEnvironmentVariable("MONTER_KEY") == null || Environment.GetEnvironmentVariable("MONTER_KEY").ToString().Length < 32
+    || Environment.GetEnvironmentVariable("FirebaseAdminSDKAddress") == null)
+{
+    Console.ForegroundColor = ConsoleColor.Red;
+    Console.WriteLine("Create a \"MONTER_KEY\" and \"FirebaseAdminSDKAddress\" as EnviromentVariable or \"MONTER_KEY\" is not 256 bits => 32 characters");
+    Console.ForegroundColor = ConsoleColor.White;
+    return;
+}
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -24,6 +36,7 @@ builder.Services.AddScoped<MyProfile>();
 builder.Services.AddScoped<Group>();
 builder.Services.AddScoped<HashingService>();
 builder.Services.AddScoped<PasswordHasher<object>>();
+builder.Services.AddScoped<Notification>();
 
 // Add services to the container.
 
@@ -131,7 +144,7 @@ builder.Services.AddSignalR(hubOptions =>
     hubOptions.MaximumReceiveMessageSize = 15 * 1024 * 1024;
 });
 
-
+//database
 var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
@@ -152,6 +165,13 @@ if (app.Environment.IsDevelopment())
 app.MapHub<ChatHub>("/chathub");
 app.MapHub<ProfileHub>("/profilehub");
 app.MapHub<GroupHub>("/grouphub");
+
+
+//Firebase (Notification)
+FirebaseApp.Create(new AppOptions()
+{
+    Credential = GoogleCredential.FromFile(Environment.GetEnvironmentVariable("FirebaseAdminSDKAddress"))
+});
 
 
 app.UseDefaultFiles();
