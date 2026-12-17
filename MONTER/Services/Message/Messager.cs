@@ -80,7 +80,7 @@ namespace MONTER.Services.Message
         public async Task SaveMessage(Models.Message message)
         {
             db.Messages.Add(message);
-            db.SaveChanges();
+            await db.SaveChangesAsync();
         }
 
         public async Task<List<Models.Message>> loadMessage(int chatid)
