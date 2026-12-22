@@ -16,6 +16,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="FirebaseAdmin" Version="3.7.1" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="9.0.22" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="9.0.6" />
     <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" Version="9.0.10" />
@@ -30,7 +31,6 @@
 
   <ItemGroup>
     <Folder Include="wwwroot\Uploads\File\" />
-    <Folder Include="wwwroot\Uploads\GroupProfile\" />
     <Folder Include="wwwroot\Uploads\GroupProfile\" />
     <Folder Include="wwwroot\Uploads\Profile\" />
   </ItemGroup>
