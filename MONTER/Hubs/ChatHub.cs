@@ -33,13 +33,17 @@ namespace MONTER.Hubs
         [Authorize]
         public async Task<int> joinChat(string targetUsername = "" , int Groupchatid = 0)
         {
+            Devices device = await db.Devices.FirstOrDefaultAsync(x =>
+                x.username.Equals(Context.User.FindFirst(ClaimTypes.NameIdentifier).Value)
+                && x.DeviceId.Equals(Context.User.FindFirst("InstallationId").Value));
+            
+
             int chatid = 0;
             if (targetUsername != "")
             {
                 chatid = await messager.GetChat(Context.User.FindFirst(ClaimTypes.NameIdentifier).Value, targetUsername);
                 await Groups.AddToGroupAsync(Context.ConnectionId, chatid +"room");
-                User user = await db.User.FirstOrDefaultAsync(x => x.username.Equals(Context.User.FindFirst(ClaimTypes.NameIdentifier).Value));
-                user.currentchatid = chatid;
+                device.chatid = chatid;
                 await db.SaveChangesAsync();
                 return chatid;
             }
@@ -47,7 +51,7 @@ namespace MONTER.Hubs
             {
                 await Groups.AddToGroupAsync(Context.ConnectionId, Groupchatid + "room");
                 User user = await db.User.FirstOrDefaultAsync(x => x.username.Equals(Context.User.FindFirst(ClaimTypes.NameIdentifier).Value));
-                user.currentchatid = Groupchatid;
+                device.chatid = Groupchatid;
                 await db.SaveChangesAsync();
                 return 0;
             }            
@@ -85,46 +89,9 @@ namespace MONTER.Hubs
                 File = filePath
             };
 
-            
-            // check isGroup or isOneChat
-            if(target != "")
-            {
-                //OneChat
-                User user = await db.User.FirstOrDefaultAsync(x => x.username.Equals(target));
-                if (user.currentchatid != chatid)
-                {
-                    BatchResponse response = await notif.SendNotification(target, Context.User.FindFirst(ClaimTypes.NameIdentifier).Value, content);
-                    await notif.deletetokens(response, target);
-                }
-            }
-            else
-            {
-                //Group
-
-                //variable
-                List<string> memberTargets = new List<string>();
-                string groupname;
-
-                List<string> members = await db.chatMember.Where(x => x.chatid.Equals(chatid)).Select(x => x.username).ToListAsync();
-                Chat_Member chat_Member = await db.chatMember.FirstOrDefaultAsync(x => x.chatid.Equals(chatid));
-                groupname = chat_Member.GroupName;
-
-                for (int i = 0; i < members.Count; i++)
-                {
-                    User user = await db.User.FirstOrDefaultAsync(x => x.username.Equals(members[i]));
-
-                    if (user.currentchatid != chatid)
-                        memberTargets.Add(user.username);
-                }
-
-                for(int i = 0; i < memberTargets.Count; i++)
-                {
-                    BatchResponse response = await notif.SendNotification(memberTargets[i], groupname,
-                        content == null || content == ""
-                        ? $"{Context.User.FindFirst(ClaimTypes.NameIdentifier).Value} : {fileName}" 
-                        : $"{Context.User.FindFirst(ClaimTypes.NameIdentifier).Value} : {content}");
-                }
-            }
+            await notif.Send(target , chatid ,
+                Context.User.FindFirst(ClaimTypes.NameIdentifier).Value 
+                , content,fileName);
 
             await messager.SaveMessage(message);
 
@@ -137,8 +104,12 @@ namespace MONTER.Hubs
         {
             await Groups.RemoveFromGroupAsync(Context.ConnectionId, chatid + "room");
 
-            User user = await db.User.FirstOrDefaultAsync(x => x.username.Equals(Context.User.FindFirst(ClaimTypes.NameIdentifier).Value));
-            user.currentchatid = null;
+            Devices device = await db.Devices.FirstOrDefaultAsync(x =>
+                x.username.Equals(Context.User.FindFirst(ClaimTypes.NameIdentifier).Value)
+                && x.DeviceId.Equals(Context.User.FindFirst("InstallationId").Value));
+
+            device.chatid = null;
+
             await db.SaveChangesAsync();
 
         }
@@ -149,8 +120,12 @@ namespace MONTER.Hubs
             User user = await db.User.FirstOrDefaultAsync(u => u.username == Context.User.FindFirst(ClaimTypes.NameIdentifier).Value);
             user.connectionId = string.Empty;
             user.status = "Offline";
-            user.currentchatid = null;
 
+            Devices device = await db.Devices.FirstOrDefaultAsync(x =>
+                x.username.Equals(Context.User.FindFirst(ClaimTypes.NameIdentifier).Value)
+                && x.DeviceId.Equals(Context.User.FindFirst("InstallationId").Value));
+
+            device.chatid = null;
 
             await db.SaveChangesAsync();
 
