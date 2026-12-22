@@ -52,7 +52,7 @@ namespace MONTER.Controllers.AAA_API
 
 
         [HttpPost("login")]
-        public async Task<IActionResult> SignUp(string email, string password)
+        public async Task<IActionResult> Login(string email, string password,string InstallationId)
         {
             if (await ALogin.IsAccountUnavailable(email))
                 return BadRequest("Your Email/Password is Worng");
@@ -60,7 +60,7 @@ namespace MONTER.Controllers.AAA_API
             if (await ALogin.IsPasswordFalse(email,password))
                 return BadRequest("Your Email/Password is Worng");
 
-            return Ok(await ALogin.CreateToken(email));
+            return Ok(await ALogin.CreateToken(email,InstallationId));
 
         }
 
