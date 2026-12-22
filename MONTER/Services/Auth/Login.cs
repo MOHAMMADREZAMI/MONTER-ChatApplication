@@ -34,11 +34,11 @@ namespace MONTER.Services.Auth
 
         }
 
-        public async Task<string> CreateToken(string email)
+        public async Task<string> CreateToken(string email,string InstallationId)
         {
             User user = await db.User.FirstOrDefaultAsync(x => x.email == email);
 
-            Claim[] claims = new Claim[] { new Claim(ClaimTypes.NameIdentifier,user.username) };
+            Claim[] claims = new Claim[] { new Claim(ClaimTypes.NameIdentifier,user.username), new Claim("InstallationId",InstallationId)};
 
             var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(Environment.GetEnvironmentVariable("MONTER_KEY")));
             var credentials = new SigningCredentials( key, SecurityAlgorithms.HmacSha256 );
