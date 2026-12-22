@@ -36,7 +36,10 @@ builder.Services.AddScoped<MyProfile>();
 builder.Services.AddScoped<Group>();
 builder.Services.AddScoped<HashingService>();
 builder.Services.AddScoped<PasswordHasher<object>>();
-builder.Services.AddScoped<Notification>();
+builder.Services.AddScoped<MONTER.Services.Notification.Notification>();
+
+
+
 
 // Add services to the container.
 
@@ -91,7 +94,8 @@ builder.Services.AddAuthentication(options =>
             if (!string.IsNullOrEmpty(accessToken) &&
                 (path.StartsWithSegments("/chathub") ||
                  path.StartsWithSegments("/profilehub") ||
-                 path.StartsWithSegments("/grouphub")))
+                 path.StartsWithSegments("/grouphub") ||
+                 path.StartsWithSegments("/notification")))
             {
                 context.Token = accessToken;
             }
@@ -165,7 +169,7 @@ if (app.Environment.IsDevelopment())
 app.MapHub<ChatHub>("/chathub");
 app.MapHub<ProfileHub>("/profilehub");
 app.MapHub<GroupHub>("/grouphub");
-
+app.MapHub<MONTER.Hubs.Notification>("/Notification");
 
 //Firebase (Notification)
 FirebaseApp.Create(new AppOptions()
@@ -182,4 +186,12 @@ app.UseAuthorization();
 
 app.MapControllers();
 
+Console.ForegroundColor = ConsoleColor.Yellow;
+Console.WriteLine("----------------------------------------------");
+Console.ForegroundColor = ConsoleColor.White;
+
 app.Run();
+
+Console.ForegroundColor = ConsoleColor.Yellow;
+Console.WriteLine("----------------------------------------------");
+Console.ForegroundColor = ConsoleColor.White;
