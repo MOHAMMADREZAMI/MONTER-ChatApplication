@@ -12,7 +12,6 @@ namespace MONTER.Models
         public string status { get; set; }
         public string connectionId { get; set; }
         public string Profile {  get; set; }
-        public int? currentchatid { get; set; }
 
     }
 }
