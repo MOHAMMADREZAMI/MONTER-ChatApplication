@@ -58,11 +58,11 @@ namespace MONTER.Migrations
 
             modelBuilder.Entity("MONTER.Models.Devices", b =>
                 {
-                    b.Property<int>("DeviceId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                    b.Property<string>("DeviceId")
+                        .HasColumnType("nvarchar(450)");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("DeviceId"));
+                    b.Property<int?>("chatid")
+                        .HasColumnType("int");
 
                     b.Property<string>("platform")
                         .IsRequired()
@@ -149,9 +149,6 @@ namespace MONTER.Migrations
                     b.Property<string>("connectionId")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
-
-                    b.Property<int?>("currentchatid")
-                        .HasColumnType("int");
 
                     b.Property<string>("description")
                         .IsRequired()
